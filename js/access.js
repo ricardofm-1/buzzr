@@ -8,6 +8,7 @@
    An empty list means no lock. */
 const ACCESS_CODES = [
   // { label: 'Example', salt: '…', hash: '…' },
+  { label: 'Ricardo', salt: '201467fedf908b56eb7ed56f30ac6b59', hash: 'ff8229c13220a6297100f43cd60950ef5bb8849e52c3cc26e0f1ef6df8bb7c0e' },
 ];
 const ACCESS_KEY = 'buzzr.access.v1';
 const ACCESS_ITERATIONS = 210000;
