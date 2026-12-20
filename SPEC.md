@@ -41,12 +41,14 @@ This document describes the current implementation so it can be extended.
 - **The host is the authority** for the timer, answer acceptance, power-ups, scoring and ranking. Phones only display state and send intents.
 - **Host refresh survival:** the session (minus connections) is saved to `sessionStorage` after each change, so a reload can resume it (§5.4).
 - **Libraries:** PeerJS `1.5.4` (jsdelivr), qrcodejs `1.0.0` (cdnjs), Nunito 700/800/900 (Google Fonts, with a rounded system font as fallback).
+- **NAT traversal (`js/config.js`):** STUN (Google, Cloudflare, Metered) plus **Metered TURN** (`global.relay.metered.ca`, UDP/TCP on 80 and 443, TLS on 443). TURN relays the traffic when devices can't connect directly (mobile data/CGNAT, client-isolated Wi-Fi). PeerJS's built-in TURN servers (`eu-0`/`us-0.turn.peerjs.com`) no longer resolve in DNS, so they must not be relied on. The TURN credentials are public by design; rotate them in the Metered dashboard if they are abused.
 
 ### Files
 
 | File | Contents |
 |---|---|
 | `index.html` | Page shell: mesh background, `#app`, `#fx` overlay layer, script tags |
+| `js/config.js` | `ICE_SERVERS` / `PEER_OPTIONS` (STUN + Metered TURN), passed to every `new Peer()` |
 | `css/buzzr.css` | Design system (CSS variables), every screen, motion, reduced-motion rules |
 | `js/shared.js` | Constants, DOM helper `h()`, utilities, CSV parser, quiz model, **game rules** (`validAnswer`, `judge`, `scoreAnswer`, `questionPayload`) |
 | `js/sound.js` | `Sound`: Web Audio synth (lobby loop, tick, buzz, ding, whoosh, drumroll, fanfare), volume/mute |
@@ -251,7 +253,7 @@ When power-ups are on, each player is dealt 2 different random power-ups at Star
 Join (code, nickname, avatar) ─► Waiting ─► [2× banner] ─► Question ─► Locked ─► Result ─► … ─► Final
 ```
 
-Reactions bar on the waiting, result and final screens. Result: full-screen flash (green, red, grey, or violet for polls) plus a vibration pattern. When a phone is unlocked or its tab becomes visible again, it reconnects. A join attempt times out after 15 s.
+Reactions bar on the waiting, result and final screens. Result: full-screen flash (green, red, grey, or violet for polls) plus a vibration pattern. When a phone is unlocked or its tab becomes visible again, it reconnects. A join attempt times out after 20 s with a reason: service unreachable, network blocked the link to the host, or host not found.
 
 ### 5.6 Creator
 
@@ -272,7 +274,7 @@ CSS variables in `:root` (`css/buzzr.css`): midnight navy background (`--bg` `#1
 
 1. The host tab is still the server: a reload is recoverable, but closing the tab ends the game.
 2. Quizzes live in one browser (about 5 MB including images). Export is the backup.
-3. The public PeerJS broker has no SLA. Strict corporate or guest Wi-Fi can block WebRTC; mobile data usually works.
+3. The public PeerJS signalling broker has no SLA. Relay traffic counts against the Metered plan's quota (a quiz uses very little). If a phone can't join, it now says whether the relay service, the host, or the network was the problem.
 4. No authentication. Anyone with the code can join, and the host can remove them.
 5. Not cheat-proof. Phones can see answer text (turn "show answers on phones" off to show shapes only), and the protocol trusts the client's choice (but not its timing).
 6. Drag-to-reorder in the editor uses HTML5 drag and drop, which is desktop-only.

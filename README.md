@@ -29,10 +29,10 @@ Any static host works, but it must use **https**.
 
 ## Network note
 
-Players connect directly to the host browser. Some networks (corporate or guest Wi-Fi, and some phone hotspots) block those direct connections. If players get stuck on "Joining…", try another network or mobile data before the event.
+Players connect directly to the host browser when they can. When they can't (mobile data, guest Wi-Fi), the traffic goes through a [Metered](https://www.metered.ca/) TURN relay, configured in `js/config.js`. Those credentials are visible to anyone who loads the page; if they're abused, rotate them in the Metered dashboard and update that file.
 
 ## Files
 
-`index.html` (page shell) · `css/buzzr.css` (design system) · `js/` (`shared`, `sound`, `fx`, `templates`, `player`, `host`, `boot`) · `favicon.svg`.
+`index.html` (page shell) · `css/buzzr.css` (design system) · `js/` (`config`, `shared`, `sound`, `fx`, `templates`, `player`, `host`, `boot`) · `favicon.svg`.
 
 See [SPEC.md](SPEC.md) for the architecture, data model, message protocol, scoring and game flow.

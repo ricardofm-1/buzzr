@@ -349,7 +349,7 @@ function launch(id) {
 }
 function openPeer(attempt, fixedCode) {
   const code = fixedCode || makeCode();
-  const peer = new Peer(PREFIX + code);
+  const peer = new Peer(PREFIX + code, PEER_OPTIONS);
   const g = game;
   peer.on('open', () => {
     if (game !== g) { peer.destroy(); return; }

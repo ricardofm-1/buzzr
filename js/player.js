@@ -85,9 +85,13 @@ function connect() {
   cleanupPeer();
   P.welcomed = false;
   showBusy(P.retries ? 'Reconnecting…' : 'Joining…', 'Game ' + P.code);
-  const peer = new Peer();
+  const peer = new Peer(PEER_OPTIONS);
   P.peer = peer;
-  P.joinTimer = setTimeout(() => { if (P.peer === peer && !P.welcomed) { cleanupPeer(); lost('Could not reach the game.'); } }, 15000);
+  P.joinTimer = setTimeout(() => {
+    if (P.peer !== peer || P.welcomed) return;
+    const reason = joinFailureReason(peer);
+    cleanupPeer(); lost(reason);
+  }, 20000);
   peer.on('open', () => {
     if (P.peer !== peer) return;
     const conn = peer.connect(PREFIX + P.code, { reliable: true });
@@ -107,6 +111,14 @@ function connect() {
     }
     if (P.welcomed) onConnLost(P.conn); else { cleanupPeer(); lost('Connection problem (' + err.type + ').'); }
   });
+}
+/** Explain where a join attempt got stuck, so the player (and host) know what to try. */
+function joinFailureReason(peer) {
+  if (!peer.open) return 'Could not reach the Buzzr connection service. Check that this phone is online.';
+  const pc = P.conn && P.conn.peerConnection;
+  const ice = pc && pc.iceConnectionState;
+  if (ice === 'failed' || ice === 'checking' || ice === 'disconnected') return 'Found the game, but this network blocked the connection to the host. Try switching between Wi-Fi and mobile data.';
+  return 'Could not reach the game. Make sure the host still has the game open on screen.';
 }
 function onConnLost(conn) {
   if (conn !== P.conn || P.kicked || P.ended) return;
