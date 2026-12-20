@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#13294b">
+<meta name="robots" content="noindex">
+<title>Buzzr · Access codes</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="css/buzzr.css">
+<style>
+  .helper{max-width:620px;margin:0 auto;padding:32px 18px 60px;display:flex;flex-direction:column;gap:16px}
+  .helper h1{font-family:var(--display);font-size:30px;margin:0}
+  .helper .card{color:var(--ink);display:flex;flex-direction:column;gap:12px}
+  .helper label b{display:block;margin-bottom:6px;font-family:var(--display)}
+  .helper .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .helper .row input{flex:1;min-width:200px}
+  .out{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--soft);color:var(--soft-ink);border-radius:10px;padding:12px;word-break:break-all;white-space:pre-wrap;margin:0}
+  .codebig{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:var(--soft);color:var(--soft-ink);border-radius:10px;padding:14px}
+  .helper ol{margin:0;padding-left:20px;line-height:1.6}
+  .hidden{display:none!important}
+  .err{color:#c0392b;font-weight:700}
+</style>
+</head>
+<body>
+<div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main class="helper">
+  <h1>🔒 Buzzr access codes</h1>
+  <p>This page runs only in your browser and sends nothing anywhere. It turns an access code into a fingerprint line you can publish safely: the code itself is never stored on the site.</p>
+
+  <section class="card">
+    <label><b>Who is this code for?</b>
+      <input id="label" type="text" maxlength="40" placeholder="e.g. Ana, or Marketing team" autocomplete="off">
+    </label>
+    <label><b>Access code</b>
+      <div class="row">
+        <input id="code" type="text" placeholder="Type one, or generate one" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn soft" id="gen" type="button">🎲 Generate</button>
+      </div>
+    </label>
+    <p class="muted" style="margin:0">Codes ignore upper/lower case, spaces and dashes. Use a generated code or a long phrase: the fingerprints are public, so short codes can be guessed.</p>
+    <div id="msg"></div>
+    <button class="btn yellow big" id="make" type="button">Make fingerprint line</button>
+  </section>
+
+  <section class="card hidden" id="result">
+    <b>1. Give this code to the host</b>
+    <div class="codebig" id="showcode"></div>
+    <button class="btn soft" id="copycode" type="button">Copy code</button>
+    <b>2. Add this line to the site</b>
+    <pre class="out" id="line"></pre>
+    <button class="btn soft" id="copyline" type="button">Copy line</button>
+    <ol class="muted">
+      <li>Paste the line into <code>ACCESS_CODES</code> in <code>js/access.js</code> (or send it to whoever maintains the site).</li>
+      <li>Push the change. The lock turns on as soon as the list has at least one line.</li>
+      <li>To revoke a code later, delete its line and push again.</li>
+    </ol>
+  </section>
+</main>
+<script src="js/access.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
+  function generate() {
+    const r = crypto.getRandomValues(new Uint32Array(12));
+    const s = [...r].map(n => ALPHA[n % ALPHA.length]).join('');
+    return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8);
+  }
+  function err(t) { $('msg').innerHTML = ''; if (t) { const d = document.createElement('div'); d.className = 'err'; d.textContent = t; $('msg').append(d); } }
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = o, 1400); }
+    catch { err('Copy failed: select the text and copy it by hand.'); }
+  }
+  if (!accessCryptoReady()) { err('Open this page over https (or on localhost): the browser only allows its crypto tools there.'); $('make').disabled = true; $('gen').disabled = true; }
+  $('gen').onclick = () => { $('code').value = generate(); err(''); };
+  $('make').onclick = async () => {
+    const code = $('code').value.trim(), label = $('label').value.trim();
+    if (normalizeAccessCode(code).length < 8) return err('Use at least 8 letters or numbers (Generate makes a strong one).');
+    err(''); $('make').disabled = true; $('make').textContent = 'Working…';
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash = await accessHash(code, salt);
+    $('make').disabled = false; $('make').textContent = 'Make fingerprint line';
+    $('showcode').textContent = code;
+    $('line').textContent = `{ label: ${JSON.stringify(label).replace(/'/g, "\\'").replace(/^"|"$/g, "'")}, salt: '${salt}', hash: '${hash}' },`;
+    $('result').classList.remove('hidden');
+    $('result').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('copycode').onclick = e => copy($('showcode').textContent, e.target);
+  $('copyline').onclick = e => copy($('line').textContent, e.target);
+})();
+</script>
+</body>
+</html>

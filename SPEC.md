@@ -50,6 +50,7 @@ This document describes the current implementation so it can be extended.
 | `index.html` | Page shell: mesh background, `#app`, `#fx` overlay layer, script tags |
 | `js/config.js` | `ICE_SERVERS` / `PEER_OPTIONS` (STUN + Metered TURN), passed to every `new Peer()` |
 | `css/buzzr.css` | Design system (CSS variables), every screen, motion, reduced-motion rules |
+| `js/access.js` | Host access lock: `ACCESS_CODES` (salted PBKDF2 fingerprints), lock screen, `lockHost()` |
 | `js/shared.js` | Constants, DOM helper `h()`, utilities, CSV parser, quiz model, **game rules** (`validAnswer`, `judge`, `scoreAnswer`, `questionPayload`) |
 | `js/sound.js` | `Sound`: Web Audio synth (lobby loop, tick, buzz, ding, whoosh, drumroll, fanfare), volume/mute |
 | `js/fx.js` | `toast`, `modal`/`confirmBox` (no native dialogs), `countUp`, `floatEmoji`, `confetti`, `flash`, `buzzPhone` |
@@ -57,17 +58,27 @@ This document describes the current implementation so it can be extended.
 | `js/player.js` | Phone UI and connection, plus **preview mode** |
 | `js/host.js` | Library, editor, networking, lobby, settings, game flow, persistence, CSV export |
 | `js/boot.js` | Routing |
+| `access.html` | Helper page: makes an access code and its fingerprint line, in the browser only |
 | `favicon.svg` | The buzzer button without the sound lines |
 
-These are classic scripts (not modules), loaded in that order; top-level names are shared.
+These are classic scripts (not modules), loaded in the order config, shared, access, sound, fx, templates, player, host, boot; top-level names are shared.
 
 ### Routing
 
 | URL | Mode |
 |---|---|
-| `/` | **Host**: library → editor → lobby → game |
+| `/` | **Host**: access lock (if `ACCESS_CODES` is not empty) → library → editor → lobby → game |
 | `/?join=CODE` | **Player** with the code prefilled |
 | `/?join=` | **Player** typing in the code |
+| `/access.html` | Access-code helper (not linked from the app) |
+
+### Host access lock
+
+- When `ACCESS_CODES` in `js/access.js` has at least one entry, the host screens show a lock screen first. Player URLs (`?join`) are never locked.
+- Each entry is `{ label, salt, hash }`: `hash` = PBKDF2-SHA-256(normalized code, 16-byte random salt, 210 000 iterations, 256 bits), in hex. Normalizing lowercases the code and drops spaces, dashes and underscores.
+- A correct code stores its `hash` in `localStorage` (`buzzr.access.v1`). That browser stays unlocked while the hash is still on the list, so deleting an entry revokes it. The 🔒 button in the library header locks the browser again.
+- A wrong code waits 1.2 s before the next try. Web Crypto only works over https or on localhost, so the lock can't be opened over plain http on a LAN address.
+- This is a deterrent, not security: the site and repo are public, so anyone with developer tools can get past it.
 
 ---
 
@@ -276,7 +287,7 @@ CSS variables in `:root` (`css/buzzr.css`): midnight navy background (`--bg` `#1
 1. The host tab is still the server: a reload is recoverable, but closing the tab ends the game.
 2. Quizzes live in one browser (about 5 MB including images). Export is the backup.
 3. The public PeerJS signalling broker has no SLA. Relay traffic counts against the Metered plan's quota (a quiz uses very little). If a phone can't join, it now says whether the relay service, the host, or the network was the problem.
-4. No authentication. Anyone with the code can join, and the host can remove them.
+4. No real authentication. Anyone with the game code can join (the host can remove them), and the host access lock is client-side only (see Routing).
 5. Not cheat-proof. Phones can see answer text (turn "show answers on phones" off to show shapes only), and the protocol trusts the client's choice (but not its timing).
 6. Drag-to-reorder in the editor uses HTML5 drag and drop, which is desktop-only.
 7. English UI only.

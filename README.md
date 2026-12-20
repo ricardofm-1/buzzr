@@ -27,12 +27,22 @@ Open http://localhost:8000/ as the host, and the join link in other tabs to act 
 
 Any static host works, but it must use **https**.
 
+## Host access lock
+
+Only invited people can create and launch quizzes; players joining with a game code are never asked.
+
+1. Open `https://<user>.github.io/<repo>/access.html` (or `http://localhost:8000/access.html`) on your own device.
+2. Enter who it's for, press 🎲 Generate (or type a long code), then **Make fingerprint line**.
+3. Give the code to that person, paste the line into `ACCESS_CODES` in `js/access.js`, and push.
+
+Delete a line to revoke that code. With an empty list there's no lock. The codes never go into the repo, only their fingerprints. The lock is a deterrent rather than real security, because the site is public.
+
 ## Network note
 
 Players connect directly to the host browser when they can. When they can't (mobile data, guest Wi-Fi), the traffic goes through a [Metered](https://www.metered.ca/) TURN relay, configured in `js/config.js`. Those credentials are visible to anyone who loads the page; if they're abused, rotate them in the Metered dashboard and update that file.
 
 ## Files
 
-`index.html` (page shell) · `css/buzzr.css` (design system) · `js/` (`config`, `shared`, `sound`, `fx`, `templates`, `player`, `host`, `boot`) · `favicon.svg`.
+`index.html` (page shell) · `css/buzzr.css` (design system) · `access.html` (access-code helper) · `js/` (`config`, `shared`, `access`, `sound`, `fx`, `templates`, `player`, `host`, `boot`) · `favicon.svg`.
 
 See [SPEC.md](SPEC.md) for the architecture, data model, message protocol, scoring and game flow.

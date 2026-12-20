@@ -52,6 +52,7 @@ function hostWarnings() {
 }
 
 function hostMain() {
+  if (!accessGranted()) return showAccessGate(hostMain);
   quizzes = loadQuizzes();
   if (!quizzes) { quizzes = [templateQuiz('crypto')]; saveQuizzes(); }
   applyAudioSettings();
@@ -89,6 +90,7 @@ function renderLibrary() {
         h('button', { class: 'btn ghost', onclick: openTemplates }, '✨ Templates'),
         h('button', { class: 'btn ghost', onclick: () => fileIn.click(), title: 'JSON export or CSV (question, a1, a2, a3, a4, correct, time)' }, 'Import'),
         h('button', { class: 'btn ghost', onclick: exportAll, disabled: !quizzes.length }, 'Export'),
+        accessLocked() ? h('button', { class: 'btn ghost icon', title: 'Lock: ask for the access code again on this browser', onclick: lockHost }, '🔒') : null,
         fileIn)),
     hostWarnings(),
     saved ? h('div', { class: 'card resume-card' },
