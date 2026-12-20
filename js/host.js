@@ -531,7 +531,10 @@ function sendState(p) {
   if (ph === 'lobby') send(p, lobbyMsg(p));
   else if (ph === 'intro') send(p, { t: 'banner', text: '2× POINTS' });
   else if (ph === 'question') sendQuestion(p);
-  else if (ph === 'reveal' || ph === 'leaderboard') send(p, p.lastReveal || lobbyMsg(p, 'Get ready for the next question!'));
+  else if (ph === 'reveal' || ph === 'leaderboard') {
+    send(p, p.lastReveal || lobbyMsg(p, 'Get ready for the next question!'));
+    if (game.autoEnds > Date.now()) send(p, autoMsg());
+  }
   else if (ph === 'final') { ranking(); send(p, game.finalSent ? finalMsg(p) : lobbyMsg(p, 'Final results coming up…')); }
 }
 function playersChanged() {
@@ -678,6 +681,9 @@ function scheduleAuto(fn, btn) {
   btn.style.setProperty('--auto', n + 's');
   btn.after(wait);
   g.autoUi = { btn, num, wait };
+  g.autoLabel = game.phase === 'reveal' ? (isLast() ? 'Final results' : 'Leaderboard') : 'Next question';
+  g.autoTotal = n; g.autoEnds = Date.now() + n * 1000;
+  broadcast(() => autoMsg());
   g.autoTimer = setInterval(() => {
     if (game !== g) return clearInterval(g.autoTimer);
     left--;
@@ -689,6 +695,11 @@ function clearAuto() {
   clearInterval(game.autoTimer); game.autoTimer = null;
   const u = game.autoUi; game.autoUi = null;
   if (u) { u.num.remove(); u.wait.remove(); u.btn.classList.remove('auto'); }
+  if (game.autoEnds) { game.autoEnds = 0; broadcast(() => ({ t: 'auto', secs: 0 })); }
+}
+/** Countdown message for phones (seconds left until the host advances on its own). */
+function autoMsg() {
+  return { t: 'auto', secs: Math.max(0, (game.autoEnds - Date.now()) / 1000), total: game.autoTotal, label: game.autoLabel };
 }
 
 /* ============================== LOBBY ============================== */

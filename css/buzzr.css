@@ -371,6 +371,10 @@ select{width:auto;padding:7px 9px;font-weight:600;cursor:pointer}
 .result .note{margin-top:10px;font-weight:700;font-size:16px}
 .result .ctext{margin-top:12px;font-size:17px}
 .scorebar{background:#fff;color:var(--ink);border-radius:var(--r);padding:14px 16px;font-family:var(--display);font-size:20px;font-weight:900;display:flex;justify-content:space-between;box-shadow:var(--press)}
+.pauto{align-self:center;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 16px 14px;font-family:var(--display);font-weight:800;font-size:18px;position:relative;overflow:hidden;min-width:220px;animation:rise .3s var(--ease)}
+.pauto b{color:var(--accent);font-size:22px;min-width:2.2ch}
+.pauto-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.12)}
+.pauto-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;animation:drain 10s linear forwards}
 .scorebar.team{background:var(--panel);color:var(--team);box-shadow:0 0 0 3px var(--team)}
 .medal{font-size:90px;line-height:1;animation:slam .7s var(--ease)}
 .top3{text-align:left;font-family:var(--display);font-size:17px}

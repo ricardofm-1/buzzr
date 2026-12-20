@@ -187,6 +187,7 @@ Every message has a type field `t`. The host validates everything it receives. N
 | `powerResult` | `ok`, `kind`, `powers[]`, `reason?`, `hide?[]` (50/50), `remaining?` (Time Freeze) | Toast; the question re-renders |
 | `reveal` | `idx`, `type`, `result` (`correct`/`wrong`/`none`/`poll`), `gain` (can be negative), `bonus`, `streak`, `note`, `score`, `rank`, `of`, `correctText`, `last`, `team?{name,color,rank,of,score}` | Full-screen colour flash, vibration, result card |
 | `final` | `rank`, `of`, `score`, `avatar`, `podium[{name,avatar,score,rank}]`, `team?` | Final placement (sent when 1st place is revealed on the projector) |
+| `auto` | `secs` (0 = cancelled), `total`, `label` (`Leaderboard` · `Next question` · `Final results`) | Countdown pill under the result card ("Next question in 8s" + draining bar). Sent when the host's auto-advance starts, when it's cancelled (✋ Wait or a manual advance), and to players who reconnect mid-countdown. |
 | `kicked` / `ended` | — | Removal / game-over message |
 
 **Time sync:** the host sends `remaining` in ms rather than an absolute time, and the phone computes `endsAt = Date.now() + remaining`. Only the host decides when time is up.
@@ -211,7 +212,7 @@ Library ─Launch─► Lobby ─Start─► [2× banner] ─► Question ─(ti
 - **Reveal:** bars that grow (polls are not dimmed), or a ranked list of typed answers with the accepted one highlighted; a buzz if time ran out, then a ding.
 - **Leaderboard:** the top 5 with avatar, 🔥 streak and +points. Rows start at their previous rank and glide to the new one (**FLIP**) while scores count up. The power-ups used this round are listed ("⚡ 🦊 Ana used 💰 Double Down"). With teams there is a team board too.
 - **Final:** the podium shows 3rd, then 2nd, then a drumroll, then 1st with a fanfare and ~150 canvas confetti; then the rest of the list. With teams the podium shows teams and the list shows top players. Buttons: **Download results (CSV)**, **Play again** (keeps connected players and teams, resets scores), End.
-- **Auto-advance** (setting, **on by default: 10 s**): reveal → leaderboard → next question (or the final results) after N seconds. The button shows the seconds left and a draining bar; **✋ Wait** cancels the countdown for that screen, and clicking the button or pressing Space advances at once.
+- **Auto-advance** (setting, **on by default: 10 s**): reveal → leaderboard → next question (or the final results) after N seconds. The button shows the seconds left and a draining bar; **✋ Wait** cancels the countdown for that screen, and clicking the button or pressing Space advances at once. Phones show the same countdown (`auto` message, §4).
 - **Keyboard:** `Space` next/start · `S` skip timer · `P` pause/resume · `F` fullscreen · `M` mute (ignored while typing or with a dialog open).
 - `beforeunload` warns while a session is active (a reload can still be resumed).
 

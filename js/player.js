@@ -6,7 +6,7 @@ const P = {
   peer: null, conn: null, code: '', name: '', avatar: '', pid: '', team: null,
   welcomed: false, kicked: false, ended: false, retries: 0, joinTimer: null, tickTimer: null,
   q: null, endsAt: 0, paused: false, pauseLeft: 0, answeredIdx: -1, lockedChoice: null,
-  powers: [], used: null, hide: [], image: null, sel: [], lastReact: 0,
+  powers: [], used: null, hide: [], image: null, sel: [], lastReact: 0, auto: null, autoTimer: null,
   fromUrl: false, root: null, preview: null
 };
 const MAX_RETRIES = 8;
@@ -144,7 +144,9 @@ function lost(reason) {
 function onPlayerData(d) {
   if (!d || typeof d !== 'object') return;
   if (['lobby', 'banner', 'question', 'locked', 'reveal', 'final'].includes(d.t)) { P.welcomed = true; P.retries = 0; clearTimeout(P.joinTimer); }
+  if (['lobby', 'banner', 'question', 'final', 'kicked', 'ended'].includes(d.t)) { P.auto = null; clearInterval(P.autoTimer); }
   switch (d.t) {
+    case 'auto': setAuto(d); break;
     case 'reject': cleanupPeer(); showJoin(String(d.reason || 'Could not join.')); break;
     case 'lobby': P.team = d.team || null; if (d.reset) P.answeredIdx = -1; showWaiting(d.note); break;
     case 'banner': showBanner(String(d.text || '')); break;
@@ -332,6 +334,26 @@ function showReveal(d) {
     h('p', {}, d.last ? 'Final results coming up…' : 'Get ready for the next question!')),
     reactBar());
   if (pts) countUp(pts, 0, Math.abs(gain), 700);
+  renderAuto();
+}
+/* ---------- host auto-advance countdown ---------- */
+function setAuto(d) {
+  const secs = Number(d.secs) || 0;
+  P.auto = secs > 0 ? { endsAt: Date.now() + secs * 1000, total: Math.max(secs, Number(d.total) || secs), label: String(d.label || 'Next') } : null;
+  renderAuto();
+}
+function renderAuto() {
+  clearInterval(P.autoTimer);
+  const root = P.root || app;
+  const old = root.querySelector('.pauto'); if (old) old.remove();
+  const box = root.querySelector('.phone .pcenter');
+  if (!P.auto || !box || !root.querySelector('.result')) return;
+  const a = P.auto;
+  const n = h('b', {}, '');
+  const bar = h('i', { style: `animation-duration:${a.total}s;animation-delay:-${Math.max(0, a.total - (a.endsAt - Date.now()) / 1000).toFixed(2)}s` });
+  box.append(h('div', { class: 'pauto', role: 'timer' }, h('span', {}, a.label + ' in '), n, h('span', { class: 'pauto-bar' }, bar)));
+  const upd = () => { const s = Math.max(0, Math.ceil((a.endsAt - Date.now()) / 1000)); n.textContent = s + 's'; if (!s) clearInterval(P.autoTimer); };
+  upd(); P.autoTimer = setInterval(upd, 250);
 }
 function showFinal(d) {
   const medal = d.rank === 1 ? '🥇' : d.rank === 2 ? '🥈' : d.rank === 3 ? '🥉' : '🎉';
