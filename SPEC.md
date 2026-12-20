@@ -321,3 +321,11 @@ CSS variables in `:root` (`css/buzzr.css`): midnight navy background (`--bg` `#1
 3. Open `https://<user>.github.io/<repo>/`. That is the host; the QR code points to `…/?join=CODE`.
 
 Any static host works. Serve it over **https**: WebRTC, the clipboard and fullscreen need a secure context, and `file://` cannot be reached by players.
+
+**Caching.** GitHub Pages lets browsers keep files for 10 minutes. `index.html` and `access.html` link every local file with a `?v=` stamp, so a browser never mixes a new page with old scripts. Bump the stamp on every deploy:
+
+```sh
+V=$(date +%Y%m%d%H%M); sed -i '' -E "s#(href|src)=\"(css/buzzr\.css|js/[a-z]+\.js|favicon\.svg)(\?v=[0-9]+)?\"#\1=\"\2?v=$V\"#g" index.html access.html
+```
+
+The pages themselves can still be up to 10 minutes old after a deploy.
