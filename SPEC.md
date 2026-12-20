@@ -318,7 +318,8 @@ CSS variables in `:root` (`css/buzzr.css`): midnight navy background (`--bg` `#1
 
 1. Push the folder to a GitHub repo.
 2. Settings → Pages → Deploy from a branch → `main` / root.
-3. Open `https://<user>.github.io/<repo>/`. That is the host; the QR code points to `…/?join=CODE`.
+3. Open `https://buzzr.lol/` (the `CNAME` file sets the custom domain; without it the site is at `https://<user>.github.io/<repo>/`). That is the host; the QR code points to `…/?join=CODE` on the same address.
+4. `localStorage` is per address: changing the domain leaves saved quizzes and the access unlock behind, so Export first and Import afterwards.
 
 Any static host works. Serve it over **https**: WebRTC, the clipboard and fullscreen need a secure context, and `file://` cannot be reached by players.
 

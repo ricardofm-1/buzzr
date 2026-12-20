@@ -21,9 +21,13 @@ Open http://localhost:8000/ as the host, and the join link in other tabs to act 
 
 ## Deploy (GitHub Pages)
 
+Live at **https://buzzr.lol/**, served by GitHub Pages from `main` (root). The `CNAME` file sets the custom domain.
+
 1. Push this folder to a public GitHub repo.
 2. Go to Settings → Pages → Deploy from a branch → `main` / root.
-3. Open `https://<user>.github.io/<repo>/`. The QR code sends players to `…/?join=CODE`.
+3. Open the site. The QR code sends players to `…/?join=CODE` on whatever address the host page was opened from.
+
+Custom domain DNS (Namecheap, Advanced DNS): four `A` records on `@` → `185.199.108.153`, `.109.153`, `.110.153`, `.111.153`, and a `CNAME` on `www` → `<user>.github.io.`. Quizzes are saved per web address, so Export before you change the domain and Import afterwards.
 
 Any static host works, but it must use **https**.
 
@@ -31,7 +35,7 @@ Any static host works, but it must use **https**.
 
 Only invited people can create and launch quizzes; players joining with a game code are never asked.
 
-1. Open `https://<user>.github.io/<repo>/access.html` (or `http://localhost:8000/access.html`) on your own device.
+1. Open `https://buzzr.lol/access.html` (or `http://localhost:8000/access.html`) on your own device.
 2. Enter who it's for, press 🎲 Generate (or type a long code), then **Make fingerprint line**.
 3. Give the code to that person, paste the line into `ACCESS_CODES` in `js/access.js`, and push.
 
