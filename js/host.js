@@ -5,12 +5,16 @@ const SETTINGS_KEY = 'buzzr.settings.v1';
 const SESSION_KEY = 'buzzr.session.v1';
 const STORAGE_LIMIT = 5 * 1024 * 1024;    // ~5 MB of characters per origin in most browsers
 const STORAGE_WARN = 4 * 1024 * 1024;
-const DEFAULT_SETTINGS = { powerups: true, teams: 0, showOnPhones: true, music: true, autoAdvance: 0, volume: 0.7, muted: false };
+const DEFAULT_SETTINGS = { v: 2, powerups: true, teams: 0, showOnPhones: true, music: true, autoAdvance: 10, volume: 0.7, muted: false };
 let quizzes = [];
 let game = null;
 let settings = loadSettings();
 
-function loadSettings() { let s = {}; try { s = JSON.parse(lsGet(SETTINGS_KEY)) || {}; } catch {} return Object.assign({}, DEFAULT_SETTINGS, s); }
+function loadSettings() {
+  let s = {}; try { s = JSON.parse(lsGet(SETTINGS_KEY)) || {}; } catch {}
+  if (!(s.v >= 2)) { delete s.autoAdvance; s.v = 2; }   // v2 turned auto-advance on (10 s) by default
+  return Object.assign({}, DEFAULT_SETTINGS, s);
+}
 function saveSettings() { lsSet(SETTINGS_KEY, JSON.stringify(settings)); applyAudioSettings(); }
 function applyAudioSettings() {
   Sound.setVolume(settings.volume); Sound.setMuted(settings.muted);
@@ -632,7 +636,7 @@ function openSettings() {
       toggle('powerups', 'Power-ups', 'Each player gets 2 random power-ups per game.', inGame),
       select('teams', 'Teams', 'Auto-balanced. Team score = average of its members.', [[0, 'Off'], [2, '2 teams'], [3, '3 teams'], [4, '4 teams']], inGame),
       toggle('showOnPhones', 'Show answers on phones', 'Off = shapes only; players read the big screen.'),
-      select('autoAdvance', 'Auto-advance', 'Reveal → leaderboard → next question.', [[0, 'Off'], [5, 'After 5 s'], [8, 'After 8 s'], [12, 'After 12 s'], [20, 'After 20 s']]),
+      select('autoAdvance', 'Auto-advance', 'Reveal → leaderboard → next question.', [[0, 'Off'], [5, 'After 5 s'], [8, 'After 8 s'], [10, 'After 10 s'], [15, 'After 15 s'], [20, 'After 20 s']]),
       toggle('music', 'Lobby music', 'A looping tune while players join.'),
       h('label', { class: 'set-row' }, h('div', { class: 'grow' }, h('b', {}, 'Volume'), h('div', { class: 'muted' }, 'Master volume for all sounds.')),
         h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(settings.volume), oninput: e => { settings.volume = Number(e.target.value); saveSettings(); } })),
@@ -660,20 +664,32 @@ function nextAction() {
   else if (ph === 'reveal') renderLeaderboard();
   else if (ph === 'leaderboard') nextQuestion();
 }
+/** Auto-advance: count down on the button (number + draining bar), then call fn. "✋ Wait" cancels it for this screen. */
 function scheduleAuto(fn, btn) {
   clearAuto();
   const n = settings.autoAdvance | 0;
   if (!n || !btn) return;
-  const g = game, base = btn.textContent;
+  const g = game;
   let left = n;
-  btn.textContent = base + ' · ' + left;
+  const num = h('span', { class: 'auto-n' }, String(left));
+  const wait = h('button', { class: 'btn ghost', title: 'Stop the countdown on this screen', onclick: () => clearAuto() }, '✋ Wait');
+  btn.append(num);
+  btn.classList.add('auto');
+  btn.style.setProperty('--auto', n + 's');
+  btn.after(wait);
+  g.autoUi = { btn, num, wait };
   g.autoTimer = setInterval(() => {
     if (game !== g) return clearInterval(g.autoTimer);
     left--;
-    if (left <= 0) { clearAuto(); fn(); } else btn.textContent = base + ' · ' + left;
+    if (left <= 0) { clearAuto(); fn(); } else num.textContent = String(left);
   }, 1000);
 }
-function clearAuto() { if (game) { clearInterval(game.autoTimer); game.autoTimer = null; } }
+function clearAuto() {
+  if (!game) return;
+  clearInterval(game.autoTimer); game.autoTimer = null;
+  const u = game.autoUi; game.autoUi = null;
+  if (u) { u.num.remove(); u.wait.remove(); u.btn.classList.remove('auto'); }
+}
 
 /* ============================== LOBBY ============================== */
 function renderLobby() {

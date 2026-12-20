@@ -77,6 +77,10 @@ kbd{font-family:var(--display);font-weight:800;background:rgba(255,255,255,.14);
 .btn.small{padding:6px 11px;font-size:14px;border-radius:10px}
 .btn.big{font-size:22px;padding:14px 28px;border-radius:var(--r)}
 .btn.icon{width:42px;height:42px;padding:0;font-size:18px}
+.btn.auto{position:relative;overflow:hidden}
+.btn.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:rgba(0,0,0,.32);transform-origin:left;animation:drain var(--auto,10s) linear forwards}
+.auto-n{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;border-radius:99px;background:rgba(0,0,0,.14);font-size:.8em;margin-left:4px}
+@keyframes drain{to{transform:scaleX(0)}}
 
 /* inputs */
 input[type=text],textarea,select,.big-in{font:inherit;border:2px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;width:100%;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}

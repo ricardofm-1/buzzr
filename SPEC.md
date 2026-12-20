@@ -128,7 +128,7 @@ When storage is empty, the Crypto 101 template is seeded. The library shows a st
 
 ### 3.2 Settings (host `localStorage`, key `buzzr.settings.v1`)
 
-`{ powerups: true, teams: 0|2|3|4, showOnPhones: true, music: true, autoAdvance: 0|5|8|12|20, volume: 0–1, muted: false }`
+`{ powerups: true, teams: 0|2|3|4, showOnPhones: true, music: true, autoAdvance: 0|5|8|10|15|20 (default 10), volume: 0–1, muted: false }`
 
 ### 3.3 Session state (host memory, mirrored to `sessionStorage` key `buzzr.session.v1`)
 
@@ -211,7 +211,7 @@ Library ─Launch─► Lobby ─Start─► [2× banner] ─► Question ─(ti
 - **Reveal:** bars that grow (polls are not dimmed), or a ranked list of typed answers with the accepted one highlighted; a buzz if time ran out, then a ding.
 - **Leaderboard:** the top 5 with avatar, 🔥 streak and +points. Rows start at their previous rank and glide to the new one (**FLIP**) while scores count up. The power-ups used this round are listed ("⚡ 🦊 Ana used 💰 Double Down"). With teams there is a team board too.
 - **Final:** the podium shows 3rd, then 2nd, then a drumroll, then 1st with a fanfare and ~150 canvas confetti; then the rest of the list. With teams the podium shows teams and the list shows top players. Buttons: **Download results (CSV)**, **Play again** (keeps connected players and teams, resets scores), End.
-- **Auto-advance** (setting): reveal → leaderboard → next question after N seconds, with a countdown on the button.
+- **Auto-advance** (setting, **on by default: 10 s**): reveal → leaderboard → next question (or the final results) after N seconds. The button shows the seconds left and a draining bar; **✋ Wait** cancels the countdown for that screen, and clicking the button or pressing Space advances at once.
 - **Keyboard:** `Space` next/start · `S` skip timer · `P` pause/resume · `F` fullscreen · `M` mute (ignored while typing or with a dialog open).
 - `beforeunload` warns while a session is active (a reload can still be resumed).
 
